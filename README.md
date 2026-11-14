@@ -98,7 +98,7 @@ prl_framework/
 - **`AR1Noise`** ([`Environment/noise.py`](Environment/noise.py)):
   - Stationary Auto-Regressive process of order 1:
     $$X_t = \rho X_{t-1} + \sqrt{1 - \rho^2} \epsilon_t$$
-  - Normalized by $\sqrt{1 - \rho^2}$ to ensure $\operatorname{Var}(X_t) = 1.0$ across all $\rho \in (-1, 1)$, isolating correlation effects from noise variance.
+  - Normalized by $\sqrt{1 - \rho^2}$ to ensure $\mathrm{Var}(X_t) = 1.0$ across all $\rho \in (-1, 1)$, isolating correlation effects from noise variance.
   - Supports multiple zero-mean, unit-variance innovation distributions:
     - `"gaussian"`: $\mathcal{N}(0, 1)$.
     - `"uniform"`: $\mathcal{U}(-\sqrt{3}, \sqrt{3})$.
@@ -132,7 +132,7 @@ prl_framework/
 
 Unit tests implemented using Python's built-in `unittest` framework:
 - **`tests/test_ucb_policies.py`**: Tests `StandardUCB` and `BatchedUCB` initialization, batch commitments, running mean updates, and parameter validation.
-- **`tests/test_noise.py`**: Verifies `AR1Noise` stationarity ($\mathbb{E}[X] \approx 0, \operatorname{Var}(X) \approx 1$), lag-1 sample autocorrelation ($\operatorname{Corr}(X_t, X_{t+1}) \approx \rho$), adaptive burn-in formulas, seed reproducibility, and error handling.
+- **`tests/test_noise.py`**: Verifies `AR1Noise` stationarity ($\mathbb{E}[X] \approx 0, \mathrm{Var}(X) \approx 1$), lag-1 sample autocorrelation ($\mathrm{Corr}(X_t, X_{t+1}) \approx \rho$), adaptive burn-in formulas, seed reproducibility, and error handling.
 
 ---
 
