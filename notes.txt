@@ -1,0 +1,21 @@
+- Add __init__.py files to Environment, Policies, and Testing
+- Test an environment where both arms are Markov arms with different stationary means
+- Add type hints to arms, environments, policies, and simulation functions
+- Move constants such as horizon, epsilon values, batch lengths, and seed into one configuration section
+- Add validation for invalid values such as negative epsilon, invalid arm indexes, and zero batch length
+- Add small tests for Markov transition behavior, UCB initalizaiton
+- Record experiment settings with every result so plots are reproducible
+- Add support later for alpha-mixing and other processes behind the same arm interface
+
+
+WORK TO DO 
+
+- Focus on Phi mixing process that doesnt decay exponentially . Find examples maybe doukhan ARMA real 
+
+- find if for the discrete markov chains, mxing properities find if there is a way to have not phi or not alpgha or not beta so basically play around with the mixing since most since to be phi mixing
+
+
+Notes
+- So we now from doukhan that an finite state opace witrh a markove chain the doeblin condition holds which means that bacially phi mixing is forced
+- we wnat to test on aotehr on weaker conditions so what do we do 
+ 
