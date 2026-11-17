@@ -1,18 +1,2 @@
 WORK TO DO 
-Test whether a stationary, ergodic, non-mixing reward process (irrational circle rotation) breaks Standard UCB and LinUCB.
-
-1. Setup the Two Arms (Irrational Rotation on [0, 1])
-
-• Arm 1: `alpha_1 = 0.4547548451289368361836`
-
-• Arm 2: `alpha_2 = 0.128352183512653127863`
-
-
-2. Step Dynamics & Reward Generation ($Y_i$)
-
-3. Stationary Mean & Optimal Arm ($\mu^*$)
-
-4. 
-• Plug new arms and run Standard UCB and LinUCB (using basis vectors $e_1, e_2$) 
-
-• Plot cumulative pseudo-regret $R(T) 
+- Try potentially different alphas.

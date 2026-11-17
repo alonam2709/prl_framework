@@ -39,7 +39,8 @@ prl_framework/
 ├── Environment/                # Stochastic processes & bandit environments
 │   ├── __init__.py             # Package exports
 │   ├── enviroments.py          # DeterministicArm, BinaryMarkovArm, RestlessBanditEnv
-│   └── noise.py                # AR1Noise generator and adaptive burn-in calculation
+│   ├── noise.py                # AR1Noise generator and adaptive burn-in calculation
+│   └── rotation_env.py         # Irrational circle rotation restless environment (Decimal precision)
 ├── Policies/                   # Sequential decision-making policies
 │   ├── __init__.py             # Package exports
 │   ├── standard_ucb.py         # Standard UCB1 (i.i.d. baseline)
@@ -51,15 +52,20 @@ prl_framework/
 │   ├── main_eval.py            # Restless Markov bandit evaluation (Batched vs. Standard UCB)
 │   ├── linear_benchmarks.py    # Canonical linear bandit benchmarks (UCB vs. LinUCB)
 │   ├── ar_noise_benchmarks.py  # LinUCB under AR(1) dependent noise (curves & rho-sweep)
+│   ├── irrational_rotation_benchmarks.py # Non-mixing irrational rotation evaluation
+│   ├── binary_rotation_sweep.py # Pure binary restless bandits & suboptimality gap sweep
 │   └── plot_utils.py           # Collision-safe figure saving utility to Graphs/
 ├── Graphs/                     # Generated experimental figures
 │   ├── Graph_A_testing_LinUCB_vs_UCB.png
 │   ├── Graph_B_testing_LinUCB_sphere.png
 │   ├── Graph_C_LinUCB_AR1_regret_curves.png
-│   └── Graph_D_LinUCB_AR1_rho_sweep.png
+│   ├── Graph_D_LinUCB_AR1_rho_sweep.png
+│   ├── Graph_E_irrational_rotation_LinUCB_vs_UCB.png
+│   └── Graph_F_binary_rotation_delta_sweep.png
 ├── tests/                      # Automated unit test suite
 │   ├── test_ucb_policies.py    # Unit tests for StandardUCB and BatchedUCB
-│   └── test_noise.py           # Unit tests for AR1Noise and stationarity
+│   ├── test_noise.py           # Unit tests for AR1Noise and stationarity
+│   └── test_rotation_env.py    # Unit tests for irrational rotation & Weyl equidistribution
 ├── notes.txt                   
 ├── requirements.txt            # Python environment dependencies
 └── README.md                   # Project documentation
@@ -105,9 +111,21 @@ prl_framework/
     - `"student_t"`: Heavy-tailed Student-$t$ ($\nu=5$, standardized by $\sqrt{\nu / (\nu - 2)}$).
   - **`compute_burn_in(rho, tol)`**: Dynamically computes the exact burn-in steps $k \ge \frac{\ln(\text{tol})}{\ln(|\rho|)}$ required to decay initialization transients below $10^{-6}$.
 
+- **`IrrationalRotationArm`, `BinaryIrrationalRotationArm` & `RestlessIrrationalBanditEnv`** ([`Environment/rotation_env.py`](Environment/rotation_env.py)):
+  - Restless 2-armed bandit driven by irrational circle rotations: $r_i^{(k)} = (r_{i-1}^{(k)} + \alpha_k) \bmod 1$.
+  - Uses full 22-digit precision via `decimal.Decimal` ($\alpha_1 = 0.4547548451289368361836, \alpha_2 = 0.128352183512653127863$).
+  - Evaluates ergodic, stationary environments with **zero mixing decay**.
+  - **`BinaryIrrationalRotationArm`**: Generates pure binary rewards $Y_t \in \{0.0, 1.0\}$ via indicator function $Y_t = \mathbb{I}(r_t < p)$ with zero uniform noise, whose stationary mean is analytically $\mu = p$ by Weyl's Equidistribution Theorem.
+  - **`make_binary_rotation_arms(delta, p_optimal)`**: Helper creating a 2-arm binary restless bandit with exact analytical gap $\Delta = \mu_1 - \mu_2$.
+
 ---
 
 ### 3. Benchmarks & Evaluation (`Testing/`)
+
+- **`Testing/binary_rotation_sweep.py`**:
+  - Sweeps the suboptimality gap $\Delta \in [0.02, 0.50]$ under pure binary observations $Y_t \in \{0.0, 1.0\}$.
+  - Evaluates Standard UCB, LinUCB ($e_1, e_2$), and Batched UCB ($\ell=50$) across 25 Monte Carlo runs per gap.
+  - Produces a 2-panel figure: Final Regret $R(T)$ vs. Gap $\Delta$ and regret trajectories $R(t)$ over time.
 
 - **`Testing/ar_noise_benchmarks.py`**:
   - Investigates LinUCB under stationary AR(1) noise.
@@ -123,6 +141,10 @@ prl_framework/
 - **`Testing/main_eval.py`**:
   - Monte Carlo evaluation of `StandardUCB` versus `BatchedUCB` in restless Markov environments across different dependence regimes $\epsilon \in [0.01, 0.49]$ and batch lengths $\ell \in [25, 50, 100, 200]$.
 
+- **`Testing/irrational_rotation_benchmarks.py`**:
+  - Compares StandardUCB, LinUCB (canonical basis $e_1, e_2$), and BatchedUCB on the non-mixing irrational circle rotation benchmark.
+  - Generates cumulative pseudo-regret trajectories over $T = 10{,}000$ rounds.
+
 - **`Testing/plot_utils.py`**:
   - Safe plotting utility that automatically saves figures to `Graphs/` and generates non-colliding filenames (e.g., `Graph_C_1.png`) so existing experimental outputs are never overwritten.
 
@@ -133,6 +155,7 @@ prl_framework/
 Unit tests implemented using Python's built-in `unittest` framework:
 - **`tests/test_ucb_policies.py`**: Tests `StandardUCB` and `BatchedUCB` initialization, batch commitments, running mean updates, and parameter validation.
 - **`tests/test_noise.py`**: Verifies `AR1Noise` stationarity ($\mathbb{E}[X] \approx 0, \mathrm{Var}(X) \approx 1$), lag-1 sample autocorrelation ($\mathrm{Corr}(X_t, X_{t+1}) \approx \rho$), adaptive burn-in formulas, seed reproducibility, and error handling.
+- **`tests/test_rotation_env.py`**: Verifies 22-digit precision for $\alpha_1, \alpha_2$, Weyl's Equidistribution Theorem ($50\%$ duty cycle in $[0, 0.5]$), stationary means, and simultaneous restless arm evolution.
 
 ---
 
@@ -146,6 +169,8 @@ All generated visual artifacts are stored in the [`Graphs/`](Graphs/) directory:
 | **`Graph_B_testing_LinUCB_sphere.png`** | Spherical Action Sweep ($d=5, K \le 1000$) | Confirms LinUCB scales with feature dimension $d$ rather than action count $K$, outperforming standard UCB as $K$ grows large. |
 | **`Graph_C_LinUCB_AR1_regret_curves.png`** | LinUCB Regret Curves over $T=10{,}000$ (Gaussian vs. Student-$t$) | Sublinear regret persists across all $\rho \le 0.95$. Shaded confidence bands widen significantly at $\rho = 0.95$ due to persistent correlated noise. |
 | **`Graph_D_LinUCB_AR1_rho_sweep.png`** | Regret Breakdown vs. Correlation $\rho \in [0.0, 0.98]$ | **Two-phase transition**: Regret is stable for $\rho \in [0.0, 0.80]$, followed by a sharp degradation for $\rho > 0.85$ as the effective sample size collapses ($N_{\text{eff}} \approx N \frac{1-\rho}{1+\rho}$). |
+| **`Graph_E_irrational_rotation_LinUCB_vs_UCB.png`** | Non-Mixing Irrational Circle Rotation ($T=10{,}000$) | Evaluates StandardUCB, LinUCB, and BatchedUCB under deterministic, zero-mixing ergodic reward streams. |
+| **`Graph_F_binary_rotation_delta_sweep.png`** | Pure Binary Restless Bandits: Gap Sweep $\Delta \in [0.02, 0.50]$ | Confirms unimodal regret curve peaking at $\Delta \approx 0.10$ and scaling down as $\mathcal{O}(\frac{\ln T}{\Delta})$ for large gaps, while highlighting the batch commitment penalty of BatchedUCB. |
 
 ---
 
@@ -178,19 +203,31 @@ All commands should be executed from the **project root directory** (`prl_framew
 python3 -m unittest discover tests
 ```
 
-### 2. Run the AR(1) Dependent Noise Benchmarks (Graphs C & D)
+### 2. Run the Irrational Circle Rotation Benchmark (Graph E)
+```bash
+python3 -m Testing.irrational_rotation_benchmarks
+```
+*Outputs: `Graphs/Graph_E_irrational_rotation_LinUCB_vs_UCB.png`.*
+
+### 3. Run the Pure Binary Gap Sweep Benchmark (Graph F)
+```bash
+python3 -m Testing.binary_rotation_sweep
+```
+*Outputs: `Graphs/Graph_F_binary_rotation_delta_sweep.png`.*
+
+### 4. Run the AR(1) Dependent Noise Benchmarks (Graphs C & D)
 ```bash
 python3 -m Testing.ar_noise_benchmarks
 ```
 *Outputs: `Graphs/Graph_C_LinUCB_AR1_regret_curves.png` and `Graphs/Graph_D_LinUCB_AR1_rho_sweep.png`.*
 
-### 3. Run the Canonical Linear Bandit Benchmarks (Graph B)
+### 4. Run the Canonical Linear Bandit Benchmarks (Graph B)
 ```bash
 python3 -m Testing.linear_benchmarks
 ```
 *Outputs: `Graphs/Graph_B_testing_LinUCB_sphere.png`.*
 
-### 4. Run Restless Markov Bandit Evaluation
+### 5. Run Restless Markov Bandit Evaluation
 ```bash
 python3 -m Testing.main_eval
 ```
