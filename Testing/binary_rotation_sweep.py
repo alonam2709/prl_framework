@@ -100,6 +100,9 @@ def sweep_binary_rotation_gap(
     horizon: int = 10000,
     runs: int = 25,
     seed: int = 42,
+    alpha_1: Decimal | str = ALPHA_1,
+    alpha_2: Decimal | str = ALPHA_2,
+    plot_filename: str = "Graph_F_binary_rotation_delta_sweep.png",
 ):
     """Sweep suboptimality gap Delta across binary irrational rotation bandits.
 
@@ -109,14 +112,21 @@ def sweep_binary_rotation_gap(
         horizon: Horizon T.
         runs: Monte Carlo trials per gap Delta.
         seed: Random seed.
+        alpha_1: Rotation frequency of optimal Arm 0.
+        alpha_2: Rotation frequency of suboptimal Arm 1.
+        plot_filename: Target filename for the saved figure.
     """
     if deltas is None:
         deltas = [0.02, 0.05, 0.10, 0.15, 0.25, 0.35, 0.50]
+
+    a1 = Decimal(str(alpha_1))
+    a2 = Decimal(str(alpha_2))
 
     print("=" * 70)
     print("Pure Binary Restless Bandit (Irrational Rotation Dynamics)")
     print(f"Sweeping Suboptimality Gap Δ across: {deltas}")
     print(f"Optimal Arm p1 = {p_optimal}, Horizon T = {horizon:,}, Runs = {runs}")
+    print(f"alpha_1 = {a1}, alpha_2 = {a2} (Diff: {abs(a1 - a2)})")
     print("Rewards: Deterministic Binary Indicator Y_t = 1(r_t < p)")
     print("=" * 70)
 
@@ -139,15 +149,21 @@ def sweep_binary_rotation_gap(
             trial_seed = seed + d_idx * 10000 + run * 37
 
             env_std = RestlessIrrationalBanditEnv(
-                arms=make_binary_rotation_arms(delta=delta, p_optimal=p_optimal),
+                arms=make_binary_rotation_arms(
+                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                ),
                 seed=trial_seed,
             )
             env_lin = RestlessIrrationalBanditEnv(
-                arms=make_binary_rotation_arms(delta=delta, p_optimal=p_optimal),
+                arms=make_binary_rotation_arms(
+                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                ),
                 seed=trial_seed,
             )
             env_bat = RestlessIrrationalBanditEnv(
-                arms=make_binary_rotation_arms(delta=delta, p_optimal=p_optimal),
+                arms=make_binary_rotation_arms(
+                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                ),
                 seed=trial_seed,
             )
 
@@ -239,16 +255,24 @@ def sweep_binary_rotation_gap(
     ax_traj.legend(fontsize=8, loc="upper left")
 
     fig.tight_layout()
-    save_path = save_figure(fig, "Graph_F_binary_rotation_delta_sweep.png")
+    save_path = save_figure(fig, plot_filename)
     return fig, (ax_sweep, ax_traj), results, save_path
 
 
 if __name__ == "__main__":
+    # --- Experiment Configuration: change these whenever you want to test new alphas ---
+    ALPHA_1 = Decimal("0.153627718381910387219")
+    ALPHA_2 = Decimal("0.13882837393947728")
+    PLOT_FILENAME = "Graph_F_binary_rotation_close_alphas.png"
+
     fig, axes, res, path = sweep_binary_rotation_gap(
         deltas=[0.02, 0.05, 0.10, 0.15, 0.25, 0.35, 0.50],
         p_optimal=0.60,
         horizon=10000,
         runs=25,
         seed=42,
+        alpha_1=ALPHA_1,
+        alpha_2=ALPHA_2,
+        plot_filename=PLOT_FILENAME,
     )
     plt.show()

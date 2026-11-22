@@ -9,10 +9,13 @@ Arms evolve via irrational rotation on [0, 1):
 
 """
 
+from decimal import Decimal
 import matplotlib.pyplot as plt
 import numpy as np
 
 from Environment.rotation_env import (
+    ALPHA_1,
+    ALPHA_2,
     RestlessIrrationalBanditEnv,
     make_default_rotation_arms,
 )
@@ -108,13 +111,20 @@ def compare_irrational_rotation_policies(
     horizon: int = 10000,
     runs: int = 30,
     seed: int = 42,
+    alpha_1: Decimal | str = ALPHA_1,
+    alpha_2: Decimal | str = ALPHA_2,
+    plot_filename: str = "Graph_E_irrational_rotation_LinUCB_vs_UCB.png",
 ):
     """Compare StandardUCB, LinUCB, and BatchedUCB on the irrational rotation benchmark."""
+    a1 = Decimal(str(alpha_1))
+    a2 = Decimal(str(alpha_2))
+
     print("=" * 70)
     print("Irrational Circle Rotation Benchmark (Ergodic, Non-Mixing)")
     print(f"Horizon T = {horizon:,}, Monte Carlo runs = {runs}")
-    print("Arm 1: alpha_1 = 0.4547548451289368361836, mu_1 = 0.50 (Optimal)")
-    print("Arm 2: alpha_2 = 0.128352183512653127863,  mu_2 = 0.35 (Suboptimal)")
+    print(f"Arm 1: alpha_1 = {a1}, mu_1 = 0.50 (Optimal)")
+    print(f"Arm 2: alpha_2 = {a2}, mu_2 = 0.35 (Suboptimal)")
+    print(f"Alpha difference |alpha_1 - alpha_2| = {abs(a1 - a2)}")
     print("Suboptimality Gap Delta = 0.15")
     print("=" * 70)
 
@@ -127,15 +137,15 @@ def compare_irrational_rotation_policies(
 
         # Each trial gets fresh arms with independent starting positions r0 ~ U[0, 1]
         env_standard = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(),
+            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
             seed=trial_seed,
         )
         env_linucb = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(),
+            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
             seed=trial_seed,
         )
         env_batched = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(),
+            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
             seed=trial_seed,
         )
 
@@ -183,20 +193,28 @@ def compare_irrational_rotation_policies(
     axis.set_ylabel(f"Mean cumulative pseudo-regret R(t)")
     axis.set_title(
         f"Bandits under Non-Mixing Irrational Circle Rotation\n"
-        f"Δ=0.15, α1=0.4548..., α2=0.1284..., {runs} trials"
+        f"Δ=0.15, α1={str(a1)[:8]}..., α2={str(a2)[:8]}..., {runs} trials"
     )
     axis.legend()
     axis.grid(alpha=0.3)
     fig.tight_layout()
 
-    save_path = save_figure(fig, "Graph_E_irrational_rotation_LinUCB_vs_UCB.png")
+    save_path = save_figure(fig, plot_filename)
     return fig, axis, save_path
 
 
 if __name__ == "__main__":
+    # --- Experiment Configuration: change these whenever you want to test new alphas ---
+    ALPHA_1 = Decimal("0.153627718381910387219")
+    ALPHA_2 = Decimal("0.13882837393947728")
+    PLOT_FILENAME = "Graph_E_irrational_rotation_close_alphas.png"
+
     fig, ax, path = compare_irrational_rotation_policies(
         horizon=10000,
         runs=30,
         seed=42,
+        alpha_1=ALPHA_1,
+        alpha_2=ALPHA_2,
+        plot_filename=PLOT_FILENAME,
     )
     plt.show()

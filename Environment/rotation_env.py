@@ -152,29 +152,31 @@ class RestlessIrrationalBanditEnv:
 
 def make_default_rotation_arms(
     rng: np.random.Generator | None = None,
+    alpha_1: Decimal = ALPHA_1,
+    alpha_2: Decimal = ALPHA_2,
 ) -> list[IrrationalRotationArm]:
-    """Create the canonical 2-arm asymmetric benchmark.
+    """Create the 2-arm asymmetric benchmark with specified rotation frequencies.
 
     Arm 1:
-        alpha_1 = 0.4547548451289368361836
+        alpha = alpha_1
         U1 = [0.0, 0.4] (mean 0.2), U2 = [0.6, 1.0] (mean 0.8)
         Stationary mean mu_1 = 0.5 * 0.2 + 0.5 * 0.8 = 0.50
 
     Arm 2:
-        alpha_2 = 0.128352183512653127863
+        alpha = alpha_2
         U1 = [0.0, 0.2] (mean 0.1), U2 = [0.4, 0.8] (mean 0.6)
         Stationary mean mu_2 = 0.5 * 0.1 + 0.5 * 0.6 = 0.35
 
     Suboptimality gap Delta = |0.50 - 0.35| = 0.15. Optimal arm is Arm 0 (index 0).
     """
     arm1 = IrrationalRotationArm(
-        alpha=ALPHA_1,
+        alpha=alpha_1,
         u1_bounds=(0.0, 0.4),
         u2_bounds=(0.6, 1.0),
         rng=rng,
     )
     arm2 = IrrationalRotationArm(
-        alpha=ALPHA_2,
+        alpha=alpha_2,
         u1_bounds=(0.0, 0.2),
         u2_bounds=(0.4, 0.8),
         rng=rng,
@@ -186,13 +188,15 @@ def make_binary_rotation_arms(
     delta: float = 0.15,
     p_optimal: float = 0.60,
     rng: np.random.Generator | None = None,
+    alpha_1: Decimal = ALPHA_1,
+    alpha_2: Decimal = ALPHA_2,
 ) -> list[BinaryIrrationalRotationArm]:
     """Create a 2-arm pure binary restless bandit with gap Delta = mu_1 - mu_2.
 
     Arm 1 (Optimal):
-        alpha_1 = 0.4547548451289368361836, target zone p_1 = p_optimal (mean = p_optimal)
+        alpha = alpha_1, target zone p_1 = p_optimal (mean = p_optimal)
     Arm 2 (Suboptimal):
-        alpha_2 = 0.128352183512653127863,  target zone p_2 = p_optimal - delta (mean = p_optimal - delta)
+        alpha = alpha_2, target zone p_2 = p_optimal - delta (mean = p_optimal - delta)
 
     By Weyl's Equidistribution Theorem, rewards are deterministic binary indicators:
         Y_t = 1.0 if r_t < p else 0.0
