@@ -113,19 +113,28 @@ def compare_irrational_rotation_policies(
     seed: int = 42,
     alpha_1: Decimal | str = ALPHA_1,
     alpha_2: Decimal | str = ALPHA_2,
+    arm1_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.6), (0.4, 1.0)),
+    arm2_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.2), (0.4, 0.8)),
     plot_filename: str = "Graph_E_irrational_rotation_LinUCB_vs_UCB.png",
 ):
     """Compare StandardUCB, LinUCB, and BatchedUCB on the irrational rotation benchmark."""
     a1 = Decimal(str(alpha_1))
     a2 = Decimal(str(alpha_2))
 
+    sample_arms = make_default_rotation_arms(
+        alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
+    )
+    mu_1 = sample_arms[0].mean
+    mu_2 = sample_arms[1].mean
+    delta_gap = abs(mu_1 - mu_2)
+
     print("=" * 70)
     print("Irrational Circle Rotation Benchmark (Ergodic, Non-Mixing)")
     print(f"Horizon T = {horizon:,}, Monte Carlo runs = {runs}")
-    print(f"Arm 1: alpha_1 = {a1}, mu_1 = 0.50 (Optimal)")
-    print(f"Arm 2: alpha_2 = {a2}, mu_2 = 0.35 (Suboptimal)")
+    print(f"Arm 1: alpha_1 = {a1}, U1={arm1_bounds[0]}, U2={arm1_bounds[1]}, mu_1 = {mu_1:.2f} (Optimal)")
+    print(f"Arm 2: alpha_2 = {a2}, U1={arm2_bounds[0]}, U2={arm2_bounds[1]}, mu_2 = {mu_2:.2f} (Suboptimal)")
     print(f"Alpha difference |alpha_1 - alpha_2| = {abs(a1 - a2)}")
-    print("Suboptimality Gap Delta = 0.15")
+    print(f"Suboptimality Gap Delta = {delta_gap:.2f}")
     print("=" * 70)
 
     standard_curves = []
@@ -137,15 +146,21 @@ def compare_irrational_rotation_policies(
 
         # Each trial gets fresh arms with independent starting positions r0 ~ U[0, 1]
         env_standard = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
+            arms=make_default_rotation_arms(
+                alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
+            ),
             seed=trial_seed,
         )
         env_linucb = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
+            arms=make_default_rotation_arms(
+                alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
+            ),
             seed=trial_seed,
         )
         env_batched = RestlessIrrationalBanditEnv(
-            arms=make_default_rotation_arms(alpha_1=a1, alpha_2=a2),
+            arms=make_default_rotation_arms(
+                alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
+            ),
             seed=trial_seed,
         )
 
@@ -192,8 +207,8 @@ def compare_irrational_rotation_policies(
     axis.set_xlabel("Round (t)")
     axis.set_ylabel(f"Mean cumulative pseudo-regret R(t)")
     axis.set_title(
-        f"Bandits under Non-Mixing Irrational Circle Rotation\n"
-        f"Δ=0.15, α1={str(a1)[:8]}..., α2={str(a2)[:8]}..., {runs} trials"
+        f"Bandits under Non-Mixing Rotation with Overlapping Rewards\n"
+        f"Δ={delta_gap:.2f}, Arm1 U1={arm1_bounds[0]}, U2={arm1_bounds[1]}, {runs} trials"
     )
     axis.legend()
     axis.grid(alpha=0.3)
@@ -204,10 +219,12 @@ def compare_irrational_rotation_policies(
 
 
 if __name__ == "__main__":
-    # --- Experiment Configuration: change these whenever you want to test new alphas ---
+    # --- Experiment Configuration: change these whenever you want to test new alphas/bounds ---
     ALPHA_1 = Decimal("0.153627718381910387219")
     ALPHA_2 = Decimal("0.13882837393947728")
-    PLOT_FILENAME = "Graph_E_irrational_rotation_close_alphas.png"
+    ARM1_BOUNDS = ((0.0, 0.6), (0.4, 1.0))  # Overlap on [0.4, 0.6], mean = 0.50
+    ARM2_BOUNDS = ((0.0, 0.2), (0.4, 0.8))  # Suboptimal arm, mean = 0.35
+    PLOT_FILENAME = "Graph_E_irrational_rotation_overlapping_rewards.png"
 
     fig, ax, path = compare_irrational_rotation_policies(
         horizon=10000,
@@ -215,6 +232,8 @@ if __name__ == "__main__":
         seed=42,
         alpha_1=ALPHA_1,
         alpha_2=ALPHA_2,
+        arm1_bounds=ARM1_BOUNDS,
+        arm2_bounds=ARM2_BOUNDS,
         plot_filename=PLOT_FILENAME,
     )
     plt.show()

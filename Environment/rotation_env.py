@@ -154,31 +154,34 @@ def make_default_rotation_arms(
     rng: np.random.Generator | None = None,
     alpha_1: Decimal = ALPHA_1,
     alpha_2: Decimal = ALPHA_2,
+    arm1_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.6), (0.4, 1.0)),
+    arm2_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.2), (0.4, 0.8)),
 ) -> list[IrrationalRotationArm]:
-    """Create the 2-arm asymmetric benchmark with specified rotation frequencies.
+    """Create the 2-arm asymmetric benchmark with specified rotation frequencies and reward ranges.
 
     Arm 1:
         alpha = alpha_1
-        U1 = [0.0, 0.4] (mean 0.2), U2 = [0.6, 1.0] (mean 0.8)
-        Stationary mean mu_1 = 0.5 * 0.2 + 0.5 * 0.8 = 0.50
+        Default: U1 = [0.0, 0.6] (mean 0.3), U2 = [0.4, 1.0] (mean 0.7)
+        Overlap on [0.4, 0.6]
+        Stationary mean mu_1 = 0.5 * 0.3 + 0.5 * 0.7 = 0.50
 
     Arm 2:
         alpha = alpha_2
-        U1 = [0.0, 0.2] (mean 0.1), U2 = [0.4, 0.8] (mean 0.6)
+        Default: U1 = [0.0, 0.2] (mean 0.1), U2 = [0.4, 0.8] (mean 0.6)
         Stationary mean mu_2 = 0.5 * 0.1 + 0.5 * 0.6 = 0.35
 
-    Suboptimality gap Delta = |0.50 - 0.35| = 0.15. Optimal arm is Arm 0 (index 0).
+    Suboptimality gap Delta = |mu_1 - mu_2|. Optimal arm is Arm 0 (index 0).
     """
     arm1 = IrrationalRotationArm(
         alpha=alpha_1,
-        u1_bounds=(0.0, 0.4),
-        u2_bounds=(0.6, 1.0),
+        u1_bounds=arm1_bounds[0],
+        u2_bounds=arm1_bounds[1],
         rng=rng,
     )
     arm2 = IrrationalRotationArm(
         alpha=alpha_2,
-        u1_bounds=(0.0, 0.2),
-        u2_bounds=(0.4, 0.8),
+        u1_bounds=arm2_bounds[0],
+        u2_bounds=arm2_bounds[1],
         rng=rng,
     )
     return [arm1, arm2]

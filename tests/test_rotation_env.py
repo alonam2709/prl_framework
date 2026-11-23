@@ -90,6 +90,22 @@ class TestIrrationalRotation(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_binary_rotation_arms(delta=-0.05, p_optimal=0.60)
 
+    def test_overlapping_arm_stationary_mean(self):
+        """Verify overlapping arm U1=[0, 0.6], U2=[0.4, 1.0] has stationary mean exactly 0.50."""
+        rng = np.random.default_rng(999)
+        arm = IrrationalRotationArm(
+            alpha=ALPHA_1,
+            u1_bounds=(0.0, 0.6),
+            u2_bounds=(0.4, 1.0),
+            rng=rng,
+        )
+        self.assertAlmostEqual(arm.mean, 0.50)
+
+        n_steps = 100_000
+        rewards = [arm.step() for _ in range(n_steps)]
+        empirical_mean = float(np.mean(rewards))
+        self.assertAlmostEqual(empirical_mean, 0.50, delta=0.01)
+
 
 if __name__ == "__main__":
     unittest.main()
