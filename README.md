@@ -55,13 +55,17 @@ prl_framework/
 │   ├── irrational_rotation_benchmarks.py # Non-mixing irrational rotation evaluation
 │   ├── binary_rotation_sweep.py # Pure binary restless bandits & suboptimality gap sweep
 │   └── plot_utils.py           # Collision-safe figure saving utility to Graphs/
-├── Graphs/                     # Generated experimental figures
-│   ├── Graph_A_testing_LinUCB_vs_UCB.png
-│   ├── Graph_B_testing_LinUCB_sphere.png
-│   ├── Graph_C_LinUCB_AR1_regret_curves.png
-│   ├── Graph_D_LinUCB_AR1_rho_sweep.png
-│   ├── Graph_E_irrational_rotation_LinUCB_vs_UCB.png
-│   └── Graph_F_binary_rotation_delta_sweep.png
+├── Graphs/                     # Primary report figures
+│   ├── Graph_A_main_restless_markov_batched_vs_standard.png # Side-by-side 1x2 (slow vs fast mixing)
+│   ├── Graph_B_testing_LinUCB_vs_UCB.png
+│   ├── Graph_C_testing_LinUCB_sphere.png
+│   ├── Graph_D_LinUCB_AR1_regret_curves.png
+│   ├── Graph_E_LinUCB_AR1_rho_sweep.png
+│   ├── Graph_F_irrational_rotation_LinUCB_vs_UCB.png
+│   └── Graph_G_binary_rotation_delta_sweep.png
+├── Appendix_Graphs/            # Appendix parameter sweeps and full grid figures
+│   ├── Graph_A_appendix_restless_markov_batched_vs_standard.png # Full 3x2 sweep grid
+│   └── Graph_D_appendix_LinUCB_AR1_regret_curves.png # 3-panel regret curves (Gaussian, Uniform, Student-t)
 ├── tests/                      # Automated unit test suite
 │   ├── test_ucb_policies.py    # Unit tests for StandardUCB and BatchedUCB
 │   ├── test_noise.py           # Unit tests for AR1Noise and stationarity
@@ -128,9 +132,12 @@ prl_framework/
   - Produces a 2-panel figure: Final Regret $R(T)$ vs. Gap $\Delta$ and regret trajectories $R(t)$ over time.
 
 - **`Testing/ar_noise_benchmarks.py`**:
-  - Investigates LinUCB under stationary AR(1) noise.
-  - **Experiment 1 (`compare_rho_curves`)**: Traces cumulative pseudo-regret $R(t)$ over $T = 10{,}000$ rounds for $\rho \in [0.0, 0.3, 0.6, 0.8, 0.95]$ across Gaussian and Student-$t$ innovations.
+  - Investigates LinUCB under stationary AR(1) dependent noise across Gaussian, Uniform, and Student-$t$ innovations.
+  - **Experiment 1 (`compute_all_rho_curves`)**: Traces cumulative pseudo-regret $R(t)$ over $T = 10{,}000$ rounds for $\rho \in [0.0, 0.3, 0.6, 0.8, 0.95]$.
+    - Generates **Main Graph D (`Graphs/Graph_D_LinUCB_AR1_regret_curves.png`)**: 2-panel comparison (Gaussian vs. Student-$t$).
+    - Generates **Appendix Graph D (`Appendix_Graphs/Graph_D_appendix_LinUCB_AR1_regret_curves.png`)**: 3-panel comparison including Uniform innovations.
   - **Experiment 2 (`compare_rho_sweep_innovations`)**: High-resolution 14-point sweep of $\rho \in [0.0, 0.98]$ plotting final regret $R(10{,}000)$ with standard error bars.
+    - Generates **Graph E (`Graphs/Graph_E_LinUCB_AR1_rho_sweep.png`)**: Single comprehensive plot overlaying all three innovation distributions (Gaussian, Uniform, Student-$t$).
 
 - **`Testing/linear_benchmarks.py`**:
   - Baseline linear bandit evaluations reproducing Chapter 19 benchmarks.
@@ -139,7 +146,11 @@ prl_framework/
   - `compare_k_sweep`: Final regret across action set sizes $K \in [2, 10, 50, 100, 250, 500, 1000]$ on a 5D unit sphere.
 
 - **`Testing/main_eval.py`**:
-  - Monte Carlo evaluation of `StandardUCB` versus `BatchedUCB` in restless Markov environments across different dependence regimes $\epsilon \in [0.01, 0.49]$ and batch lengths $\ell \in [25, 50, 100, 200]$.
+  - Monte Carlo evaluation of `StandardUCB` versus `BatchedUCB` in restless Markov environments across 6 geometric mixing regimes $\epsilon \in [0.01, 0.49]$ and batch lengths $\ell \in [25, 50, 100, 200]$.
+  - Arms feature deceptive initial states ($\mu_0 = 0.30$ initialized in state 1; $\mu_1 = 0.70$ initialized in state 0) to expose Standard UCB's vulnerability under slow mixing.
+  - Automatically generates:
+    1. **Main Report Figure (`Graphs/Graph_A_main_restless_markov_batched_vs_standard.png`)**: A clean $1 \times 2$ side-by-side comparison of extreme regimes (slow mixing $\epsilon = 0.01, \|\phi\| = 99.0$ vs. fast mixing $\epsilon = 0.49, \|\phi\| = 1.0$).
+    2. **Appendix Figure (`Appendix_Graphs/Graph_A_appendix_restless_markov_batched_vs_standard.png`)**: A full $3 \times 2$ grid covering all six evaluated regimes $\epsilon \in [0.01, 0.05, 0.10, 0.20, 0.25, 0.49]$.
 
 - **`Testing/irrational_rotation_benchmarks.py`**:
   - Compares StandardUCB, LinUCB (canonical basis $e_1, e_2$), and BatchedUCB on the non-mixing irrational circle rotation benchmark.
@@ -165,15 +176,18 @@ All generated visual artifacts are stored in the [`Graphs/`](Graphs/) directory:
 
 | Artifact | Benchmark Description | Key Research Finding |
 | :--- | :--- | :--- |
-| **`Graph_A_testing_LinUCB_vs_UCB.png`** | 2-Arm Canonical Linear Benchmark | Establishes the baseline regret curves under standard i.i.d. Gaussian noise. |
-| **`Graph_B_testing_LinUCB_sphere.png`** | Spherical Action Sweep ($d=5, K \le 1000$) | Confirms LinUCB scales with feature dimension $d$ rather than action count $K$, outperforming standard UCB as $K$ grows large. |
-| **`Graph_C_LinUCB_AR1_regret_curves.png`** | LinUCB Regret Curves over $T=10{,}000$ (Gaussian vs. Student-$t$) | Sublinear regret persists across all $\rho \le 0.95$. Shaded confidence bands widen significantly at $\rho = 0.95$ due to persistent correlated noise. |
-| **`Graph_D_LinUCB_AR1_rho_sweep.png`** | Regret Breakdown vs. Correlation $\rho \in [0.0, 0.98]$ | **Two-phase transition**: Regret is stable for $\rho \in [0.0, 0.80]$, followed by a sharp degradation for $\rho > 0.85$ as the effective sample size collapses ($N_{\text{eff}} \approx N \frac{1-\rho}{1+\rho}$). |
-| **`Graph_E_irrational_rotation_LinUCB_vs_UCB.png`** | Non-Mixing Irrational Circle Rotation ($T=10{,}000$) | Evaluates StandardUCB, LinUCB, and BatchedUCB under deterministic, zero-mixing ergodic reward streams. |
-| **`Graph_E_irrational_rotation_close_alphas.png`** | Non-Mixing Rotation with Close Frequencies ($|\Delta\alpha| \approx 0.015$) | Assesses the effect of slow relative phase drift on arm differentiation under irrational dynamics. |
-| **`Graph_E_irrational_rotation_overlapping_rewards.png`** | Non-Mixing Rotation with Overlapping Rewards ($U_1=[0, 0.6], U_2=[0.4, 1]$) | Tests algorithm resilience when emission distributions overlap and internal rotation state is ambiguous. |
-| **`Graph_F_binary_rotation_delta_sweep.png`** | Pure Binary Restless Bandits: Gap Sweep $\Delta \in [0.02, 0.50]$ | Confirms unimodal regret curve peaking at $\Delta \approx 0.10$ and scaling down as $\mathcal{O}(\frac{\ln T}{\Delta})$ for large gaps, while highlighting the batch commitment penalty of BatchedUCB. |
-| **`Graph_F_binary_rotation_close_alphas.png`** | Pure Binary Gap Sweep with Close Frequencies ($|\Delta\alpha| \approx 0.015$) | Confirms robustness of the unimodal regret scaling curve when arms rotate at nearly identical frequencies. |
+| **`Graph_A_main_restless_markov_batched_vs_standard.png`** (Main, Side-by-Side $1 \times 2$) | Restless Markov Bandits ($\phi$-Mixing): Extreme Regimes ($\epsilon=0.01$ vs. $\epsilon=0.49$) | Exposes Standard UCB's vulnerability to sticky initial states under slow mixing ($\epsilon=0.01, \|\phi\|=99$), where regret exceeds $430$, versus rapid recovery under fast mixing ($\epsilon=0.49, \|\phi\|=1, R(T) \approx 35$). |
+| **`Appendix_Graphs/Graph_A_appendix_restless_markov_batched_vs_standard.png`** (Appendix, Full $3 \times 2$ Grid) | Restless Markov Bandits: Complete Parameter Sweep across $\epsilon \in [0.01, 0.49]$ | Full progression across intermediate mixing rates ($\epsilon \in \{0.01, 0.05, 0.10, 0.20, 0.25, 0.49\}$), highlighting the trade-off between contiguous batch commitment and Rio bonus over-conservatism. |
+| **`Graph_B_testing_LinUCB_vs_UCB.png`** | 2-Arm Canonical Linear Benchmark | Establishes the baseline regret curves under standard i.i.d. Gaussian noise. |
+| **`Graph_C_testing_LinUCB_sphere.png`** | Spherical Action Sweep ($d=5, K \le 1000$) | Confirms LinUCB scales with feature dimension $d$ rather than action count $K$, outperforming standard UCB as $K$ grows large. |
+| **`Graph_D_LinUCB_AR1_regret_curves.png`** (Main, 2-panel) | LinUCB Regret Curves over $T=10{,}000$ (Gaussian vs. Student-$t$) | Sublinear regret persists across all $\rho \le 0.95$. Shaded confidence bands widen significantly at $\rho = 0.95$ due to persistent correlated noise. |
+| **`Appendix_Graphs/Graph_D_appendix_LinUCB_AR1_regret_curves.png`** (Appendix, 3-panel) | LinUCB Regret Curves with Uniform Innovations | Extends Graph D to bounded Uniform innovations, showing similar robustness across correlation levels. |
+| **`Graph_E_LinUCB_AR1_rho_sweep.png`** | Regret Breakdown vs. Correlation $\rho \in [0.0, 0.98]$ (All 3 Innovations) | **Two-phase transition**: Regret is stable for $\rho \in [0.0, 0.80]$, followed by a sharp degradation for $\rho > 0.85$ as the effective sample size collapses ($N_{\text{eff}} \approx N \frac{1-\rho}{1+\rho}$). Demonstrates consistent behavior across Gaussian, Uniform, and heavy-tailed Student-$t$ noise. |
+| **`Graph_F_irrational_rotation_LinUCB_vs_UCB.png`** | Non-Mixing Irrational Circle Rotation ($T=10{,}000$) | Evaluates StandardUCB, LinUCB, and BatchedUCB under deterministic, zero-mixing ergodic reward streams. |
+| **`Graph_F_irrational_rotation_close_alphas.png`** | Non-Mixing Rotation with Close Frequencies ($|\Delta\alpha| \approx 0.015$) | Assesses the effect of slow relative phase drift on arm differentiation under irrational dynamics. |
+| **`Graph_F_irrational_rotation_overlapping_rewards.png`** | Non-Mixing Rotation with Overlapping Rewards ($U_1=[0, 0.6], U_2=[0.4, 1]$) | Tests algorithm resilience when emission distributions overlap and internal rotation state is ambiguous. |
+| **`Graph_G_binary_rotation_delta_sweep.png`** | Pure Binary Restless Bandits: Gap Sweep $\Delta \in [0.02, 0.50]$ | Confirms unimodal regret curve peaking at $\Delta \approx 0.10$ and scaling down as $\mathcal{O}(\frac{\ln T}{\Delta})$ for large gaps, while highlighting the batch commitment penalty of BatchedUCB. |
+| **`Graph_G_binary_rotation_close_alphas.png`** | Pure Binary Gap Sweep with Close Frequencies ($|\Delta\alpha| \approx 0.015$) | Confirms robustness of the unimodal regret scaling curve when arms rotate at nearly identical frequencies. |
 
 ---
 
@@ -206,32 +220,37 @@ All commands should be executed from the **project root directory** (`prl_framew
 python3 -m unittest discover tests
 ```
 
-### 2. Run the Irrational Circle Rotation Benchmark (Graph E)
-```bash
-python3 -m Testing.irrational_rotation_benchmarks
-```
-*Outputs: `Graphs/Graph_E_irrational_rotation_LinUCB_vs_UCB.png`.*
-
-### 3. Run the Pure Binary Gap Sweep Benchmark (Graph F)
-```bash
-python3 -m Testing.binary_rotation_sweep
-```
-*Outputs: `Graphs/Graph_F_binary_rotation_delta_sweep.png`.*
-
-### 4. Run the AR(1) Dependent Noise Benchmarks (Graphs C & D)
-```bash
-python3 -m Testing.ar_noise_benchmarks
-```
-*Outputs: `Graphs/Graph_C_LinUCB_AR1_regret_curves.png` and `Graphs/Graph_D_LinUCB_AR1_rho_sweep.png`.*
-
-### 4. Run the Canonical Linear Bandit Benchmarks (Graph B)
-```bash
-python3 -m Testing.linear_benchmarks
-```
-*Outputs: `Graphs/Graph_B_testing_LinUCB_sphere.png`.*
-
-### 5. Run Restless Markov Bandit Evaluation
+### 2. Run Restless Markov Bandit Evaluation (Graph A)
 ```bash
 python3 -m Testing.main_eval
 ```
-*Evaluates `StandardUCB` vs. `BatchedUCB` across $\epsilon$ and batch lengths.*
+*Outputs:*
+- *Main Report (Side-by-Side $1 \times 2$): `Graphs/Graph_A_main_restless_markov_batched_vs_standard.png`*
+- *Appendix Grid (Full $3 \times 2$ Sweep): `Appendix_Graphs/Graph_A_appendix_restless_markov_batched_vs_standard.png`*
+
+### 3. Run the Canonical Linear Bandit Benchmarks (Graphs B & C)
+```bash
+python3 -m Testing.linear_benchmarks
+```
+*Outputs: `Graphs/Graph_C_testing_LinUCB_sphere.png`.*
+
+### 4. Run the AR(1) Dependent Noise Benchmarks (Graphs D & E)
+```bash
+python3 -m Testing.ar_noise_benchmarks
+```
+*Outputs:*
+- *Main Regret Curves (2-panel): `Graphs/Graph_D_LinUCB_AR1_regret_curves.png`*
+- *Appendix Regret Curves (3-panel): `Appendix_Graphs/Graph_D_appendix_LinUCB_AR1_regret_curves.png`*
+- *Autocorrelation Parameter Sweep (All 3 Innovations): `Graphs/Graph_E_LinUCB_AR1_rho_sweep.png`*
+
+### 5. Run the Irrational Circle Rotation Benchmark (Graph F)
+```bash
+python3 -m Testing.irrational_rotation_benchmarks
+```
+*Outputs: `Graphs/Graph_F_irrational_rotation_LinUCB_vs_UCB.png`.*
+
+### 6. Run the Pure Binary Gap Sweep Benchmark (Graph G)
+```bash
+python3 -m Testing.binary_rotation_sweep
+```
+*Outputs: `Graphs/Graph_G_binary_rotation_delta_sweep.png`.* 

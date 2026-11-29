@@ -115,7 +115,7 @@ def compare_irrational_rotation_policies(
     alpha_2: Decimal | str = ALPHA_2,
     arm1_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.6), (0.4, 1.0)),
     arm2_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.2), (0.4, 0.8)),
-    plot_filename: str = "Graph_E_irrational_rotation_LinUCB_vs_UCB.png",
+    plot_filename: str = "Graph_F_irrational_rotation_LinUCB_vs_UCB.png",
 ):
     """Compare StandardUCB, LinUCB, and BatchedUCB on the irrational rotation benchmark."""
     a1 = Decimal(str(alpha_1))
@@ -224,7 +224,7 @@ if __name__ == "__main__":
     ALPHA_2 = Decimal("0.13882837393947728")
     ARM1_BOUNDS = ((0.0, 0.6), (0.4, 1.0))  # Overlap on [0.4, 0.6], mean = 0.50
     ARM2_BOUNDS = ((0.0, 0.2), (0.4, 0.8))  # Suboptimal arm, mean = 0.35
-    PLOT_FILENAME = "Graph_E_irrational_rotation_overlapping_rewards.png"
+    PLOT_FILENAME = "Graph_F_irrational_rotation_overlapping_rewards.png"
 
     fig, ax, path = compare_irrational_rotation_policies(
         horizon=10000,

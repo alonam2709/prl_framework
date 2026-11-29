@@ -314,5 +314,5 @@ if __name__ == "__main__":
         "All values finite:",
         np.isfinite(ucb_regrets).all() and np.isfinite(linucb_regrets).all(),
     )
-    save_figure(plt, "Graph_B_testing_LinUCB_sphere.png")
+    save_figure(plt, "Graph_C_testing_LinUCB_sphere.png")
     plt.show()

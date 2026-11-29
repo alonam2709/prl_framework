@@ -102,7 +102,7 @@ def sweep_binary_rotation_gap(
     seed: int = 42,
     alpha_1: Decimal | str = ALPHA_1,
     alpha_2: Decimal | str = ALPHA_2,
-    plot_filename: str = "Graph_F_binary_rotation_delta_sweep.png",
+    plot_filename: str = "Graph_G_binary_rotation_delta_sweep.png",
 ):
     """Sweep suboptimality gap Delta across binary irrational rotation bandits.
 
@@ -263,7 +263,7 @@ if __name__ == "__main__":
     # --- Experiment Configuration: change these whenever you want to test new alphas ---
     ALPHA_1 = Decimal("0.153627718381910387219")
     ALPHA_2 = Decimal("0.13882837393947728")
-    PLOT_FILENAME = "Graph_F_binary_rotation_close_alphas.png"
+    PLOT_FILENAME = "Graph_G_binary_rotation_close_alphas.png"
 
     fig, axes, res, path = sweep_binary_rotation_gap(
         deltas=[0.02, 0.05, 0.10, 0.15, 0.25, 0.35, 0.50],
