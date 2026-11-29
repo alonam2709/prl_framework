@@ -116,6 +116,8 @@ def compare_irrational_rotation_policies(
     arm1_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.6), (0.4, 1.0)),
     arm2_bounds: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.2), (0.4, 0.8)),
     plot_filename: str = "Graph_F_irrational_rotation_LinUCB_vs_UCB.png",
+    overwrite: bool = True,
+    return_stats: bool = False,
 ):
     """Compare StandardUCB, LinUCB, and BatchedUCB on the irrational rotation benchmark."""
     a1 = Decimal(str(alpha_1))
@@ -144,21 +146,24 @@ def compare_irrational_rotation_policies(
     for run in range(runs):
         trial_seed = seed + run * 1000
 
-        # Each trial gets fresh arms with independent starting positions r0 ~ U[0, 1]
+        # Each trial gets fresh arms with deterministically seeded starting positions r0 ~ U[0, 1]
         env_standard = RestlessIrrationalBanditEnv(
             arms=make_default_rotation_arms(
+                rng=np.random.default_rng(trial_seed),
                 alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
             ),
             seed=trial_seed,
         )
         env_linucb = RestlessIrrationalBanditEnv(
             arms=make_default_rotation_arms(
+                rng=np.random.default_rng(trial_seed),
                 alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
             ),
             seed=trial_seed,
         )
         env_batched = RestlessIrrationalBanditEnv(
             arms=make_default_rotation_arms(
+                rng=np.random.default_rng(trial_seed),
                 alpha_1=a1, alpha_2=a2, arm1_bounds=arm1_bounds, arm2_bounds=arm2_bounds
             ),
             seed=trial_seed,
@@ -206,15 +211,29 @@ def compare_irrational_rotation_policies(
 
     axis.set_xlabel("Round (t)")
     axis.set_ylabel(f"Mean cumulative pseudo-regret R(t)")
+    has_overlap = arm1_bounds[0][1] > arm1_bounds[1][0]
+    regime_title = (
+        "Bandits under Non-Mixing Rotation with Overlapping Rewards"
+        if has_overlap
+        else "Bandits under Non-Mixing Irrational Circle Rotation"
+    )
     axis.set_title(
-        f"Bandits under Non-Mixing Rotation with Overlapping Rewards\n"
+        f"{regime_title}\n"
         f"Δ={delta_gap:.2f}, Arm1 U1={arm1_bounds[0]}, U2={arm1_bounds[1]}, {runs} trials"
     )
     axis.legend()
     axis.grid(alpha=0.3)
     fig.tight_layout()
 
-    save_path = save_figure(fig, plot_filename)
+    save_path = save_figure(fig, plot_filename, overwrite=overwrite)
+    plt.close(fig)
+    if return_stats:
+        stats = {
+            "standard": {"mean": float(mean_std[-1]), "sem": float(sem_std[-1])},
+            "linucb": {"mean": float(mean_lin[-1]), "sem": float(sem_lin[-1])},
+            "batched_50": {"mean": float(mean_bat[-1]), "sem": float(sem_bat[-1])},
+        }
+        return fig, axis, save_path, stats
     return fig, axis, save_path
 
 

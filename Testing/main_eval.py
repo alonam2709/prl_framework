@@ -64,7 +64,7 @@ def make_arms(epsilon: float) -> list[BinaryMarkovArm]:
     ]
 
 
-def average_regret(
+def average_regret_with_sem(
     make_agent,
     epsilon: float,
     horizon: int,
@@ -72,13 +72,15 @@ def average_regret(
     optimal_mean: float,
     runs: int,
     batch_length: int | None = None,
-) -> np.ndarray:
-    """Compute average cumulative pseudo-regret across Monte Carlo runs."""
+    seed: int = 42,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute average cumulative pseudo-regret and standard error across Monte Carlo runs."""
     curves = []
     phi_norm = phi_norm_from_epsilon(epsilon)
 
-    for _ in range(runs):
-        env = RestlessBanditEnv(make_arms(epsilon))
+    for run in range(runs):
+        trial_seed = seed + run
+        env = RestlessBanditEnv(make_arms(epsilon), seed=trial_seed)
         if batch_length is None:
             agent = make_agent(k=2)
         else:
@@ -97,30 +99,61 @@ def average_regret(
             )
         )
 
-    return np.mean(np.asarray(curves), axis=0)
+    arr = np.asarray(curves)
+    mean_curve = np.mean(arr, axis=0)
+    sem_curve = np.std(arr, axis=0, ddof=1) / np.sqrt(runs)
+    return mean_curve, sem_curve
+
+
+def average_regret(
+    make_agent,
+    epsilon: float,
+    horizon: int,
+    arm_means: list[float],
+    optimal_mean: float,
+    runs: int,
+    batch_length: int | None = None,
+    seed: int = 42,
+) -> np.ndarray:
+    """Compute average cumulative pseudo-regret across Monte Carlo runs."""
+    mean_curve, _ = average_regret_with_sem(
+        make_agent=make_agent,
+        epsilon=epsilon,
+        horizon=horizon,
+        arm_means=arm_means,
+        optimal_mean=optimal_mean,
+        runs=runs,
+        batch_length=batch_length,
+        seed=seed,
+    )
+    return mean_curve
 
 
 def _eval_single_regime(args: tuple) -> tuple[float, dict[str, np.ndarray]]:
     """Helper worker for multiprocessing across mixing regimes."""
-    epsilon, horizon, runs, batch_lengths, arm_means, optimal_mean = args
+    eps_idx, epsilon, horizon, runs, batch_lengths, arm_means, optimal_mean, seed = args
     phi_norm = phi_norm_from_epsilon(epsilon)
     print(f"Evaluating epsilon = {epsilon:.2f} (||phi|| = {phi_norm:.1f})...")
 
+    regime_seed = seed + eps_idx * 100_000
     results: dict[str, np.ndarray] = {}
 
     # Evaluate Standard UCB (i.i.d. assumption)
-    results["standard"] = average_regret(
+    mean_std, sem_std = average_regret_with_sem(
         StandardUCB,
         epsilon,
         horizon,
         arm_means=arm_means,
         optimal_mean=optimal_mean,
         runs=runs,
+        seed=regime_seed,
     )
+    results["standard"] = mean_std
+    results["standard_sem"] = sem_std
 
-    # Evaluate Batched UCB across batch lengths
+    # Evaluate Batched UCB across batch lengths (paired environments per trial)
     for ell in batch_lengths:
-        results[f"batched_{ell}"] = average_regret(
+        mean_bat, sem_bat = average_regret_with_sem(
             BatchedUCB,
             epsilon,
             horizon,
@@ -128,7 +161,10 @@ def _eval_single_regime(args: tuple) -> tuple[float, dict[str, np.ndarray]]:
             optimal_mean=optimal_mean,
             runs=runs,
             batch_length=ell,
+            seed=regime_seed,
         )
+        results[f"batched_{ell}"] = mean_bat
+        results[f"batched_{ell}_sem"] = sem_bat
 
     return epsilon, results
 
@@ -140,11 +176,12 @@ def run_full_evaluation(
     runs: int,
     arm_means: list[float],
     optimal_mean: float,
+    seed: int = 42,
 ) -> dict[float, dict[str, np.ndarray]]:
     """Run all regime evaluations in parallel using ProcessPoolExecutor."""
     tasks = [
-        (eps, horizon, runs, batch_lengths, arm_means, optimal_mean)
-        for eps in epsilons
+        (eps_idx, eps, horizon, runs, batch_lengths, arm_means, optimal_mean, seed)
+        for eps_idx, eps in enumerate(epsilons)
     ]
 
     all_results: dict[float, dict[str, np.ndarray]] = {}

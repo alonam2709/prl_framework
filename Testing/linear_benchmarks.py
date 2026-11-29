@@ -144,6 +144,7 @@ def compare_gap_sweep(
     horizon: int = 1000,
     runs: int = 50,
     seed: int = 0,
+    return_errors: bool = False,
 ):
     """Plot final regret against the gap for the canonical two-arm benchmark."""
     deltas = np.asarray(deltas, dtype=float)
@@ -206,6 +207,15 @@ def compare_gap_sweep(
     axis.grid(alpha=0.3)
     axis.legend()
     figure.tight_layout()
+    if return_errors:
+        return (
+            figure,
+            axis,
+            np.asarray(ucb_means),
+            np.asarray(linucb_means),
+            np.asarray(ucb_errors),
+            np.asarray(linucb_errors),
+        )
     return figure, axis, np.asarray(ucb_means), np.asarray(linucb_means)
 
 
@@ -221,6 +231,7 @@ def compare_k_sweep(
     horizon: int = 5000,
     runs: int = 50,
     seed: int = 0,
+    return_errors: bool = False,
 ):
     """Plot final UCB and LinUCB regret against spherical action count."""
     k_values = np.asarray(k_values, dtype=int)
@@ -296,6 +307,15 @@ def compare_k_sweep(
     axis.grid(alpha=0.3)
     axis.legend()
     figure.tight_layout()
+    if return_errors:
+        return (
+            figure,
+            axis,
+            np.asarray(ucb_means),
+            np.asarray(linucb_means),
+            np.asarray(ucb_errors),
+            np.asarray(linucb_errors),
+        )
     return figure, axis, np.asarray(ucb_means), np.asarray(linucb_means)
 
 

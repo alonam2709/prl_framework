@@ -211,12 +211,12 @@ def make_binary_rotation_arms(
         )
 
     arm1 = BinaryIrrationalRotationArm(
-        alpha=ALPHA_1,
+        alpha=alpha_1,
         p=p_optimal,
         rng=rng,
     )
     arm2 = BinaryIrrationalRotationArm(
-        alpha=ALPHA_2,
+        alpha=alpha_2,
         p=round(p_optimal - delta, 10),
         rng=rng,
     )

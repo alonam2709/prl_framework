@@ -54,6 +54,7 @@ prl_framework/
 │   ├── ar_noise_benchmarks.py  # LinUCB under AR(1) dependent noise (curves & rho-sweep)
 │   ├── irrational_rotation_benchmarks.py # Non-mixing irrational rotation evaluation
 │   ├── binary_rotation_sweep.py # Pure binary restless bandits & suboptimality gap sweep
+│   ├── rerun_all_benchmarks.py # Deterministic master runner for all figures & summary tables
 │   └── plot_utils.py           # Collision-safe figure saving utility to Graphs/
 ├── Graphs/                     # Primary report figures
 │   ├── Graph_A_main_restless_markov_batched_vs_standard.png # Side-by-side 1x2 (slow vs fast mixing)
@@ -176,7 +177,7 @@ All generated visual artifacts are stored in the [`Graphs/`](Graphs/) directory:
 
 | Artifact | Benchmark Description | Key Research Finding |
 | :--- | :--- | :--- |
-| **`Graph_A_main_restless_markov_batched_vs_standard.png`** (Main, Side-by-Side $1 \times 2$) | Restless Markov Bandits ($\phi$-Mixing): Extreme Regimes ($\epsilon=0.01$ vs. $\epsilon=0.49$) | Exposes Standard UCB's vulnerability to sticky initial states under slow mixing ($\epsilon=0.01, \|\phi\|=99$), where regret exceeds $430$, versus rapid recovery under fast mixing ($\epsilon=0.49, \|\phi\|=1, R(T) \approx 35$). |
+| **`Graph_A_main_restless_markov_batched_vs_standard.png`** (Main, Side-by-Side $1 \times 2$) | Restless Markov Bandits ($\phi$-Mixing): Extreme Regimes ($\epsilon=0.01$ vs. $\epsilon=0.49$) | Exposes Standard UCB's vulnerability to sticky initial states under slow mixing ($\epsilon=0.01, \|\phi\|=99$), where regret reaches $403.31 \pm 30.39$, versus rapid recovery under fast mixing ($\epsilon=0.49, \|\phi\|=1, R(T) = 71.68 \pm 2.20$). |
 | **`Appendix_Graphs/Graph_A_appendix_restless_markov_batched_vs_standard.png`** (Appendix, Full $3 \times 2$ Grid) | Restless Markov Bandits: Complete Parameter Sweep across $\epsilon \in [0.01, 0.49]$ | Full progression across intermediate mixing rates ($\epsilon \in \{0.01, 0.05, 0.10, 0.20, 0.25, 0.49\}$), highlighting the trade-off between contiguous batch commitment and Rio bonus over-conservatism. |
 | **`Graph_B_testing_LinUCB_vs_UCB.png`** | 2-Arm Canonical Linear Benchmark | Establishes the baseline regret curves under standard i.i.d. Gaussian noise. |
 | **`Graph_C_testing_LinUCB_sphere.png`** | Spherical Action Sweep ($d=5, K \le 1000$) | Confirms LinUCB scales with feature dimension $d$ rather than action count $K$, outperforming standard UCB as $K$ grows large. |
@@ -253,4 +254,10 @@ python3 -m Testing.irrational_rotation_benchmarks
 ```bash
 python3 -m Testing.binary_rotation_sweep
 ```
-*Outputs: `Graphs/Graph_G_binary_rotation_delta_sweep.png`.* 
+*Outputs: `Graphs/Graph_G_binary_rotation_delta_sweep.png`.*
+
+### 7. Reproduce All Figures & Exact Summary Tables (Deterministic)
+```bash
+python3 -m Testing.rerun_all_benchmarks
+```
+*Deterministically regenerates all 13 PNGs in `Graphs/` and `Appendix_Graphs/` in place and writes the complete `mean ± SE` summary tables to `results_tables.md`.*

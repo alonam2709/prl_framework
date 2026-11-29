@@ -150,19 +150,19 @@ def sweep_binary_rotation_gap(
 
             env_std = RestlessIrrationalBanditEnv(
                 arms=make_binary_rotation_arms(
-                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                    delta=delta, p_optimal=p_optimal, rng=np.random.default_rng(trial_seed), alpha_1=a1, alpha_2=a2
                 ),
                 seed=trial_seed,
             )
             env_lin = RestlessIrrationalBanditEnv(
                 arms=make_binary_rotation_arms(
-                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                    delta=delta, p_optimal=p_optimal, rng=np.random.default_rng(trial_seed), alpha_1=a1, alpha_2=a2
                 ),
                 seed=trial_seed,
             )
             env_bat = RestlessIrrationalBanditEnv(
                 arms=make_binary_rotation_arms(
-                    delta=delta, p_optimal=p_optimal, alpha_1=a1, alpha_2=a2
+                    delta=delta, p_optimal=p_optimal, rng=np.random.default_rng(trial_seed), alpha_1=a1, alpha_2=a2
                 ),
                 seed=trial_seed,
             )
@@ -255,7 +255,8 @@ def sweep_binary_rotation_gap(
     ax_traj.legend(fontsize=8, loc="upper left")
 
     fig.tight_layout()
-    save_path = save_figure(fig, plot_filename)
+    save_path = save_figure(fig, plot_filename, overwrite=True)
+    plt.close(fig)
     return fig, (ax_sweep, ax_traj), results, save_path
 
 

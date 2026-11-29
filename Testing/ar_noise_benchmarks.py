@@ -63,6 +63,9 @@ def run_linear_bandit_with_noise(
     return cumulative_regret
 
 
+INNOVATION_SEED_OFFSETS = {"gaussian": 0, "uniform": 1, "student_t": 2}
+
+
 def _eval_single_curve_condition(args: tuple):
     """Worker task for parallel curve evaluation."""
     dist, rho_idx, rho, horizon, runs, dimension, num_actions, confidence_delta, seed = args
@@ -70,9 +73,10 @@ def _eval_single_curve_condition(args: tuple):
     theta = sample_unit_sphere(problem_rng, count=1, dimension=dimension)[0]
     actions = sample_unit_sphere(problem_rng, count=num_actions, dimension=dimension)
 
+    dist_idx = INNOVATION_SEED_OFFSETS[dist]
     trial_curves = []
     for run in range(runs):
-        trial_seed = seed + hash((dist, rho_idx, run)) % (2**31)
+        trial_seed = seed + dist_idx * 1_000_000 + rho_idx * 10_000 + run
         trial_rng = np.random.default_rng(trial_seed)
 
         agent = LinUCB(d=dimension, confidence_delta=confidence_delta)
@@ -214,9 +218,10 @@ def _eval_single_sweep_condition(args: tuple):
     theta = sample_unit_sphere(problem_rng, count=1, dimension=dimension)[0]
     actions = sample_unit_sphere(problem_rng, count=num_actions, dimension=dimension)
 
+    dist_idx = INNOVATION_SEED_OFFSETS[dist]
     final_regrets = []
     for run in range(runs):
-        trial_seed = seed + hash((dist, rho_idx, run)) % (2**31)
+        trial_seed = seed + dist_idx * 1_000_000 + rho_idx * 10_000 + run
         trial_rng = np.random.default_rng(trial_seed)
 
         agent = LinUCB(d=dimension, confidence_delta=0.05)
